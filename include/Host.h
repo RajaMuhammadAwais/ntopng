@@ -22,7 +22,11 @@
 #ifndef _HOST_H_
 #define _HOST_H_
 
+#include <memory>
+#include <new>
+
 #include "ntop_includes.h"
+#include "HTTPURLPostTracker.h"
 
 class HostAlert;
 class Flow;
@@ -123,6 +127,8 @@ class Host : public GenericHashEntry,
                                             updated by Flow destructors that
                                             can run on multiple threads
                                             (e.g. viewed interfaces) */
+  std::unique_ptr<HTTPURLPostTracker> http_url_post_tracker;
+  mutable Mutex http_url_post_tracker_mutex;
 
   /*
     Both OS and device type are duplicated in MAC and host as
@@ -983,6 +989,40 @@ class Host : public GenericHashEntry,
   }
 
   inline HostStats* getStats() { return (stats); }
+  void incHTTPPostURLRequest(const char* url, time_t when) {
+    if (url == NULL || url[0] == '\0' || when < 0) return;
+
+    http_url_post_tracker_mutex.lock(__FILE__, __LINE__);
+    if (!http_url_post_tracker)
+      http_url_post_tracker.reset(new (std::nothrow) HTTPURLPostTracker());
+    if (http_url_post_tracker)
+      http_url_post_tracker->addPostRequest(url, when);
+    http_url_post_tracker_mutex.unlock(__FILE__, __LINE__);
+  }
+  void resetHTTPPostURLTracker() {
+    http_url_post_tracker_mutex.lock(__FILE__, __LINE__);
+    http_url_post_tracker.reset();
+    http_url_post_tracker_mutex.unlock(__FILE__, __LINE__);
+  }
+  bool getMostFrequentHTTPPostURL(time_t now, std::string* url,
+                                  u_int32_t* requests) const {
+    if (url == NULL || requests == NULL) return false;
+
+    url->clear();
+    *requests = 0;
+
+    std::uint32_t tracked_requests = 0;
+    http_url_post_tracker_mutex.lock(__FILE__, __LINE__);
+    bool found = http_url_post_tracker &&
+                 http_url_post_tracker->getMostFrequentEndpoint(
+                     now, url, &tracked_requests);
+    http_url_post_tracker_mutex.unlock(__FILE__, __LINE__);
+
+    if (!found) return false;
+
+    *requests = tracked_requests;
+    return true;
+  }
   void setBlacklistName(char* name);
   inline void blacklistHost(char* blacklist_name) {
     setBlacklistName(blacklist_name);

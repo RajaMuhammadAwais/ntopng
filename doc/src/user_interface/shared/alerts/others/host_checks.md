@@ -111,6 +111,18 @@ The alert is sent when the number of flows/sec exceeds the threshold.
 
 *Not Enabled by Default*
 
+## Repeated HTTP POSTs to One Endpoint {#http-post-brute-force}
+
+Detects a high rate of parsed HTTP POST requests from a client host to the same endpoint. The check uses a rolling 60-second window and triggers when the request count is strictly greater than the configured threshold. The default threshold is 45 requests per minute; the check is disabled by default.
+
+This is a rate-based heuristic, not proof of a brute-force attack: it does not determine whether authentication succeeded or failed. It requires packet-level HTTP visibility and does not inspect HTTPS. Query strings and fragments are excluded from endpoint matching. To bound memory use, at most 16 endpoints per host and 256 characters per endpoint are tracked; high endpoint diversity can cause older entries to be evicted.
+
+*Interface: Packet*
+
+*Category: Cybersecurity*
+
+*Not Enabled by Default*
+
 ## Flows Anomaly {#flows-anomaly}
 
 Checks for a Flow Anomaly

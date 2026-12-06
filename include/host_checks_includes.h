@@ -31,6 +31,7 @@
 #include "host_checks/FlowHits.h"
 #include "host_checks/FlowFlood.h"
 #include "host_checks/ICMPFlood.h"
+#include "host_checks/HTTPPostBruteForce.h"
 
 #include "host_checks/ServerContacts.h"
 #include "host_checks/DNSServerContacts.h"

@@ -2408,6 +2408,7 @@ void Host::deleteHostData() {
 
 void Host::checkDataReset() {
   if (data_delete_requested) {
+    resetHTTPPostURLTracker();
     deleteHostData();
     data_delete_requested = 0;
   }

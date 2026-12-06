@@ -2670,7 +2670,7 @@ pre_get_flow:
       case NDPI_PROTOCOL_HTTP:
         if (trusted_payload_len > 0)
           flow->dissectHTTP(src2dst_direction, (char*)payload,
-                            trusted_payload_len);
+                            trusted_payload_len, when->tv_sec);
         break;
 
       case NDPI_PROTOCOL_SSDP:

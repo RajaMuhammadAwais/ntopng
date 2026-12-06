@@ -12,6 +12,7 @@ local field_units = {
    syn_sec = "field_units.syn_sec",
    flow_sec = "field_units.flow_sec",
    icmp_flow_sec = "field_units.icmp_flow_sec",
+   requests_min = "field_units.requests_min",
    percentage = "field_units.percentage",
    syn_min = "field_units.syn_min",
    fin_min = "field_units.fin_min",

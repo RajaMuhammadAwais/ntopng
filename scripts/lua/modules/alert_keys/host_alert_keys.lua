@@ -38,6 +38,7 @@ local host_alert_keys = {
   host_alert_server_ports_contacts       = 29,
   host_alert_suspicious_domain_scan      = 30,
   host_alert_scan                        = 31,
+  host_alert_http_post_brute_force       = 32,
   
   -- NOTE: Keep in sync with HostAlertTypeEnum in ntop_typedefs.h
 }

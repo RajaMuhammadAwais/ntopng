@@ -7311,7 +7311,7 @@ void Flow::setHTTPMethod(const char* method, ssize_t method_len) {
 /* *************************************** */
 
 void Flow::dissectHTTP(bool src2dst_direction, char* payload,
-                       u_int16_t payload_len) {
+                       u_int16_t payload_len, time_t request_time) {
   ssize_t host_server_name_len =
       host_server_name && (host_server_name[0] != '\0')
           ? strlen(host_server_name)
@@ -7332,6 +7332,7 @@ void Flow::dissectHTTP(bool src2dst_direction, char* payload,
     if (payload &&
         ((space = (char*)memchr(payload, ' ', payload_len - 1)) != NULL)) {
       u_int l = space - payload;
+      bool is_post_request = (l == 4 && memcmp(payload, "POST", 4) == 0);
       bool go_deeper = true;
 
       if (payload_len >= 2) {
@@ -7380,6 +7381,26 @@ void Flow::dissectHTTP(bool src2dst_direction, char* payload,
               l = i;
               break;
             }
+          }
+
+          if (is_post_request && l > 0 && cli_host) {
+            char request_url[513];
+            size_t request_url_len = 0;
+            size_t request_path_len = l;
+
+            if ((payload[0] == '/') && (host_server_name_len > 0)) {
+              request_url_len = min_val(
+                  static_cast<size_t>(host_server_name_len),
+                  sizeof(request_url) - 1);
+              request_path_len = min_val(request_path_len,
+                                         sizeof(request_url) - 1 - request_url_len);
+              memcpy(request_url, host_server_name, request_url_len);
+            }
+
+            memcpy(&request_url[request_url_len], payload, request_path_len);
+            request_url_len += request_path_len;
+            request_url[request_url_len] = '\0';
+            cli_host->incHTTPPostURLRequest(request_url, request_time);
           }
 
           if (!protos.http.last_url &&

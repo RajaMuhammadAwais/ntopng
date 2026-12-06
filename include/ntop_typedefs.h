@@ -605,9 +605,10 @@ typedef enum {
   host_alert_server_ports_contacts = 29,
   host_alert_suspicious_domain_scan = 30, /* Triggered from Lua */
   host_alert_scan = 31,                   /* Triggered from Lua */
+  host_alert_http_post_brute_force = 32,
 
   MAX_DEFINED_HOST_ALERT_TYPE, /* Leave it as last member */
-  MAX_HOST_ALERT_TYPE = 32     /* Constrained by HostAlertBitmap */
+  MAX_HOST_ALERT_TYPE = 64     /* Constrained by HostAlertBitmap */
 } HostAlertTypeEnum;
 
 /* Note: "other" alerts (other than flow, host) are defined in Lua */
@@ -623,7 +624,7 @@ typedef struct {
 
 class HostAlert;
 typedef std::pair<HostAlert*, bool> HostAlertReleasedPair;
-typedef UintBitmap<u_int32_t> HostAlertBitmap;
+typedef UintBitmap<u_int64_t> HostAlertBitmap;
 
 typedef enum {
   host_check_http_replies_requests_ratio = 0,
@@ -655,6 +656,7 @@ typedef enum {
   host_check_server_ports_contacts,
   host_check_unexpected_gateway,
   host_check_scan_realtime,
+  host_check_http_post_brute_force,
 
   NUM_DEFINED_HOST_CHECKS, /* Leave it as last member */
 } HostCheckID;
